@@ -11,7 +11,12 @@ var ARTICLE_TAIL = 8000; // منع التكرار يُفحص في آخر هذا 
 function runFetch(e) {
   triggerOrOwner_(e, 'runFetch');
   var lock = LockService.getScriptLock(); if (!lock.tryLock(30000)) return;
-  try { return fetchRound_(); } finally { lock.releaseLock(); }
+  var t0 = Date.now();
+  try { return fetchRound_(); } finally {
+    // سطر مدة الجولة في «سجل الجلب»: لقياس زمن المشغّل الحقيقي (حصة 90 دقيقة يومياً للحساب كله)
+    try { var sh = sheet_('log'); sh.getRange(sh.getLastRow() + 1, 1, 1, HEAD.log.length).setValues([[new Date(), PropertiesService.getScriptProperties().getProperty('RUN_NO'), '— مدة الجولة', txt_(((Date.now() - t0) / 1000).toFixed(1) + ' ث'), 0, '']]); } catch (x) { }
+    lock.releaseLock();
+  }
 }
 
 function fetchRound_() {
@@ -36,8 +41,11 @@ function fetchRound_() {
   if (!due.length) return log_(run, [{ name: '—', status: tight ? 'الحصة اليومية للجسر منتهية' : 'لا مصادر مستحقة', n: 0, note: '' }]);
 
   var lastAtMap = JSON.parse(props.getProperty('LAST_AT') || '{}');
-  var art = sheet_('articles'), seenIds = {};
-  tail_(art, ARTICLE_TAIL, 1).rows.forEach(function (r) { seenIds[r[0]] = 1; });
+  // معرّفات الأخبار السابقة تُقرأ من الجدول فقط عند أول خلاصة تغيّرت (أغلب الجولات بلا جديد)
+  var seenIds = null, loadSeen = function () {
+    if (seenIds) return; seenIds = {};
+    tail_(sheet_('articles'), ARTICLE_TAIL, 1).rows.forEach(function (r) { seenIds[r[0]] = 1; });
+  };
 
   var fresh = [], logRows = [], srcUpd = {};
   for (var b = 0; b < due.length; b += 15) {
@@ -58,7 +66,7 @@ function fetchRound_() {
           var at = Number(j.at) || 0; age = Math.round((now - at) / 60e3);
           if (lastAtMap[d.key.slice(0, 12)] === at) st = 'بلا جديد';
           else {
-            var f = parseFeed_(j.x);
+            var f = parseFeed_(j.x); loadSeen();
             if (f.kind !== 'feed') st = 'ليست خلاصة RSS';
             else {
               f.items.forEach(function (it) {
@@ -81,7 +89,13 @@ function fetchRound_() {
   props.setProperty('LAST_AT', JSON.stringify(lastAtMap));
 
   // تحديث أعمدة الحالة فقط في ورقة المصادر (بقية الأعمدة يحررها المستخدم)
-  Object.keys(srcUpd).forEach(function (i) { srcSh.getRange(Number(i) + 2, S_.at + 1, 1, 4).setValues([srcUpd[i]]); });
+  // كتابة واحدة لكل الأعمدة الأربعة بدل كتابة لكل مصدر (أسرع بكثير)
+  var ids = Object.keys(srcUpd).map(Number);
+  if (ids.length) {
+    var lo = Math.min.apply(null, ids), hi = Math.max.apply(null, ids);
+    var block = src.slice(lo, hi + 1).map(function (r, k) { return srcUpd[lo + k] || r.slice(S_.at, S_.at + 4); });
+    srcSh.getRange(lo + 2, S_.at + 1, block.length, 4).setValues(block);
+  }
 
   if (fresh.length) addToStories_(fresh, cfg, now);
   return log_(run, logRows);
