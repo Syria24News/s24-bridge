@@ -113,6 +113,10 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    var dlg = $('#helpDlg');
+    $('#helpBtn').addEventListener('click', function () { dlg.querySelector('.hb').scrollTop = 0; dlg.showModal(); });
+    $('#helpClose').addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
     $('#enter').addEventListener('click', enter);
     $('#token').addEventListener('keydown', function (e) { if (e.key === 'Enter') enter(); });
     $('#logout').addEventListener('click', function () { logout(''); });

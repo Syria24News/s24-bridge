@@ -31,3 +31,16 @@ input[type=url], input[type=password] { display: block; width: 100%; margin-top:
 .link { font-size: 11px; direction: ltr; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 4px; }
 .act { display: flex; gap: 8px; }
 code { direction: ltr; unicode-bidi: embed; }
+.btn.icon { padding: 5px 7px; line-height: 0; }
+.btn.sm { padding: 4px 10px; font-size: 13px; }
+/* دليل «؟» بنفس شكل أدلة لوحة 24 */
+.hdlg { border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--tx); padding: 0; width: min(760px, 94vw); max-height: 86vh; }
+.hdlg::backdrop { background: rgba(10, 14, 10, .45); }
+.hdlg .hh { display: flex; align-items: center; gap: 10px; padding: 13px 18px; border-bottom: 1px solid var(--line); }
+.hdlg .hh b { font-size: 16px; margin-inline-end: auto; }
+.hdlg .hb { padding: 16px 18px; overflow: auto; max-height: calc(86vh - 120px); line-height: 1.9; font-size: 14px; }
+.hdlg .hb h3 { margin: 18px 0 6px; font-size: 15px; }
+.hdlg .hb h3:first-child { margin-top: 0; }
+.hdlg .hb p { margin: 0 0 6px; }
+.hdlg .hb ul, .hdlg .hb ol { margin: 0; padding-inline-start: 22px; }
+.hdlg .hf { padding: 10px 18px; border-top: 1px solid var(--line); color: var(--tx2); font-size: 12px; }
