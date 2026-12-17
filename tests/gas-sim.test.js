@@ -29,19 +29,19 @@ let fetchCount = 0;
 const ctx = {
   console, Date, JSON, Math, String, Number, Object, Array, RegExp, Error, isNaN, parseInt, encodeURIComponent,
   SpreadsheetApp: { getActive: () => book },
-  PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] ?? null, setProperty: (k, v) => props[k] = String(v), getKeys: () => Object.keys(props), deleteProperty: k => delete props[k] }) },
+  PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] ?? null, setProperty: (k, v) => props[k] = String(v), setProperties: o => Object.entries(o).forEach(([k, v]) => props[k] = String(v)), getKeys: () => Object.keys(props), deleteProperty: k => delete props[k] }) },
   CacheService: { getScriptCache: () => ({ get: k => cache[k] ?? null, put: (k, v) => cache[k] = v }) },
   LockService: { getScriptLock: () => ({ tryLock: () => true, waitLock() { }, releaseLock() { } }) },
   Session: { getActiveUser: () => ({ getEmail: () => active }), getEffectiveUser: () => ({ getEmail: () => OWNER }) },
   Logger: { log() { } },
-  Utilities: { computeDigest: (a, s) => [...crypto.createHash('sha256').update(s, 'utf8').digest()].map(b => b > 127 ? b - 256 : b), DigestAlgorithm: {}, Charset: {}, getUuid: () => crypto.randomUUID(), formatDate: () => '20261217' },
+  Utilities: { computeDigest: (a, s) => [...crypto.createHash('sha256').update(s, 'utf8').digest()].map(b => b > 127 ? b - 256 : b), DigestAlgorithm: {}, Charset: {}, getUuid: () => crypto.randomUUID(), formatDate: (d, tz, f) => { const x = new Date(d).toISOString(); return f === 'yyyyMMddHH' ? x.slice(0, 13).replace(/[-T]/g, '') : x.slice(0, 10).replace(/-/g, ''); } },
   ScriptApp: { getProjectTriggers: () => triggers, deleteTrigger: t => triggers.splice(triggers.indexOf(t), 1),
     newTrigger: h => ({ timeBased: () => ({ everyMinutes() { return this; }, everyHours() { return this; }, create: () => { const id = 'T' + (triggers.length + 1); triggers.push({ getHandlerFunction: () => h, getUniqueId: () => id }); } }) }) },
   UrlFetchApp: { fetchAll: reqs => reqs.map(q => { fetchCount++; assert(q.url.startsWith('https://feeds.s24nreader.stream/f/')); const k = q.url.split('/f/')[1].replace('.json', ''); return { getResponseCode: () => r2[k] ? 200 : 404, getContentText: () => r2[k] || '' }; }) },
   ContentService: { createTextOutput: s => ({ s, setMimeType() { return this; } }), MimeType: {} },
 };
 vm.createContext(ctx);
-['Core.gs', 'Store.gs', 'Fetch.gs', 'Api.gs', 'Setup.gs'].forEach(f => vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx, { filename: f }));
+['Core.gs', 'Store.gs', 'Usage.gs', 'Fetch.gs', 'Api.gs', 'Setup.gs'].forEach(f => vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx, { filename: f }));
 const post = (body) => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify(body) } }).s);
 
 ctx.setup();
@@ -100,6 +100,12 @@ r2[key(bigU)] = JSON.stringify({ u: bigU, f: bigU, ct: 'xml', at: now - 0.5, x: 
 const b2 = book.sheets['الأخبار'].d.length; ctx.runFetch({ triggerUid: 'T1' });
 assert.strictEqual(book.sheets['الأخبار'].d.length, b2, 'لا تسرّب للأخبار القديمة');
 assert(book.sheets['سجل الجلب'].d.some(x => /وتُرك 3[0-9]/.test(String(x[5]))), 'ملاحظة الحد في السجل');
+
+// عدّاد مركز الحصص: ?action=usage أعداد فقط
+const u = JSON.parse(ctx.doGet({ parameter: { action: 'usage' } }).s);
+assert(u.last24.f >= 5 && u.last24.r >= 3 && Object.keys(u.days).length === 1); assert(!JSON.stringify(u).includes('http'));
+assert.strictEqual(JSON.parse(ctx.doGet({}).s).name, 'S24 Bridge');
+assert(post({ token: T, fn: 'status' }).data.last24.runs >= 3);
 
 // قفل بعد محاولات خاطئة
 for (let i = 0; i < 20; i++) post({ token: 'bad' }); assert.match(post({ token: T, fn: 'status' }).error, /محاولات/);

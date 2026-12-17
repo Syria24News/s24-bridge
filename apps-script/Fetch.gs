@@ -14,6 +14,7 @@ function runFetch(e) {
   var t0 = Date.now();
   try { return fetchRound_(); } finally {
     // سطر مدة الجولة في «سجل الجلب»: لقياس زمن المشغّل الحقيقي (حصة 90 دقيقة يومياً للحساب كله)
+    s24uFlush_(Date.now() - t0, 1); // عدّاد مركز الحصص (يُحسب وقت هذا السطر خارجه، وهو أجزاء من الثانية)
     try { var sh = sheet_('log'); sh.getRange(sh.getLastRow() + 1, 1, 1, HEAD.log.length).setValues([[new Date(), PropertiesService.getScriptProperties().getProperty('RUN_NO'), '— مدة الجولة', txt_(((Date.now() - t0) / 1000).toFixed(1) + ' ث'), 0, '']]); } catch (x) { }
     lock.releaseLock();
   }
@@ -56,7 +57,7 @@ function fetchRound_() {
     var resps = UrlFetchApp.fetchAll(batch.map(function (d) {
       return { url: cfg.CDN_BASE + '/f/' + d.key + '.json', muteHttpExceptions: true, followRedirects: true };
     }));
-    used += batch.length;
+    used += batch.length; USAGE_F_ += batch.length;
     batch.forEach(function (d, k) {
       var r = resps[k], code = r.getResponseCode(), st = '', note = '', n = 0, age = '';
       if (code === 404) st = 'ليست في نسخ القارئ (لم يفتحها أحد منذ 3 أيام؟)';
@@ -167,13 +168,14 @@ function log_(run, rows) {
 function runMaintenance(e) {
   triggerOrOwner_(e, 'runMaintenance');
   var lock = LockService.getScriptLock(); if (!lock.tryLock(60000)) return;
+  var t0 = Date.now();
   try {
     var now = Date.now(), cfg = settings_();
     rescore_(cfg, now);
     if (new Date().getHours() === 4) retention_(now); // الحذف مرة في اليوم
     var props = PropertiesService.getScriptProperties(); // تنظيف عدادات الأيام السابقة
     props.getKeys().forEach(function (k) { if (/^BUDGET_/.test(k) && k < 'BUDGET_' + Utilities.formatDate(new Date(now - 3 * 864e5), 'Asia/Damascus', 'yyyyMMdd')) props.deleteProperty(k); });
-  } finally { lock.releaseLock(); }
+  } finally { s24uFlush_(Date.now() - t0, 1); lock.releaseLock(); }
 }
 
 /** تشغيل الحذف الآن من المحرر (للتجربة). */
