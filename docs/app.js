@@ -6,10 +6,9 @@
   // رابط الخادم ثابت في config.js (ليس سراً). الرمز: في التبويب فقط، أو في هذا المتصفح إن اختار «تذكّرني».
   // تنبيه: كل صفحات syria24news.github.io (لوحة 24، s24news-assets…) تشترك في localStorage نفسه.
   var KEY = 's24bridge_token_v1';
-  var fixed = String(window.BRIDGE_API || '').trim();
-  var api = fixed || localStorage.getItem('s24bridge_api_v1') || ''; // احتياط مؤقت إن كان config.js فارغاً
+  var api = String(window.BRIDGE_API || '').trim();
   var token = sessionStorage.getItem(KEY) || localStorage.getItem(KEY) || '';
-  try { if (fixed) localStorage.removeItem('s24bridge_api_v1'); localStorage.removeItem('bridge_api'); sessionStorage.removeItem('bridge_token'); } catch (x) { } // مفاتيح الإصدار الأول
+  try { localStorage.removeItem('s24bridge_api_v1'); localStorage.removeItem('bridge_api'); sessionStorage.removeItem('bridge_token'); } catch (x) { } // مفاتيح الإصدار الأول
   var state = { status: 'جديد', hours: 48, data: [] };
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -28,19 +27,14 @@
 
   function showLogin(msg) {
     $('#app').hidden = true; $('#login').hidden = false;
-    $('#api-row').hidden = !!fixed; $('#api').value = api;
-    $('#login-err').textContent = msg || '';
+    $('#login-err').textContent = api ? (msg || '') : 'رابط خادم الجسر غير مضبوط في config.js';
   }
   // الخروج أو رفض الخادم للرمز: يُمسح من التبويب ومن المتصفح
   function logout(msg) { token = ''; sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); showLogin(msg); }
 
   function enter() {
     var t = $('#token').value.trim(), keep = $('#remember').checked;
-    if (!fixed) {
-      var a = $('#api').value.trim();
-      if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(a)) { $('#login-err').textContent = 'الرابط يجب أن يكون رابط ‎/exec من script.google.com'; return; }
-      api = a; localStorage.setItem('s24bridge_api_v1', a);
-    }
+    if (!api) return showLogin('');
     if (!t) { $('#login-err').textContent = 'الصق رمز الدخول'; return; }
     token = t;
     call('status').then(function (s) {
