@@ -32,10 +32,10 @@ function fetchRound_() {
   var slowTurn = run % Math.max(1, cfg.SLOW_EVERY) === 0, tight = used >= cfg.DAILY_FETCH_BUDGET * 0.75;
   var due = [];
   src.forEach(function (r, i) {
-    if (r[S_.active] !== 'نعم' || r[S_.type] !== 'rss' || !r[S_.key]) return;
+    if (r[S_.active] !== 'نعم' || (r[S_.type] !== 'rss' && r[S_.type] !== 'html') || !r[S_.key]) return;
     var p = Number(r[S_.prio]) === 1 ? 1 : 2;
     if (p === 2 && (!slowTurn || tight)) return;
-    due.push({ i: i, prio: p, key: String(r[S_.key]), url: String(r[S_.url]), name: String(r[S_.name]), read: ms_(r[S_.read]) });
+    due.push({ i: i, prio: p, type: r[S_.type], key: String(r[S_.key]), url: String(r[S_.url]), name: String(r[S_.name]), read: ms_(r[S_.read]) });
   });
   due.sort(function (a, b) { return a.prio - b.prio || a.read - b.read; });
   var room = Math.max(0, cfg.DAILY_FETCH_BUDGET - used); due = due.slice(0, room);
@@ -70,8 +70,10 @@ function fetchRound_() {
           var at = Number(j.at) || 0; age = Math.round((now - at) / 60e3);
           if (lastAtMap[d.key.slice(0, 12)] === at) st = 'بلا جديد';
           else {
-            var f = parseFeed_(j.x); loadSeen();
-            if (f.kind !== 'feed') st = 'ليست خلاصة RSS';
+            // مصدر HTML: الصفحة نفسها محفوظة في نسخ القارئ، والعناوين تُستخرج منها كما يفعل القارئ
+            var f = d.type === 'html' ? { kind: 'feed', items: scrapeLinks_(j.x, j.f || d.url) } : parseFeed_(j.x); loadSeen();
+            if (d.type === 'html' && !f.items.length) st = 'لم يُعثر على عناوين في الصفحة';
+            else if (f.kind !== 'feed') st = 'ليست خلاصة RSS';
             else {
               // الأحدث أولاً، وحد أقصى لكل مصدر في الجولة: خلاصة ضخمة أو بلا تواريخ لا تُغرق الجسر
               var undated = 0, skipped = 0, k12 = d.key.slice(0, 12), wm = wmMap[k12] || 0, top = wm;
@@ -90,7 +92,7 @@ function fetchRound_() {
                 });
               if (top > wm) wmMap[k12] = Math.min(top, now);
               if (skipped) note = 'أُخذ ' + n + ' وتُرك ' + skipped + ' (الحد ' + cfg.PER_FEED_MAX + ' في الجولة)';
-              if (undated) note = (note ? note + ' · ' : '') + undated + ' خبر بلا تاريخ في الخلاصة';
+              if (undated && d.type !== 'html') note = (note ? note + ' · ' : '') + undated + ' خبر بلا تاريخ في الخلاصة';
               st = 'تم'; lastAtMap[d.key.slice(0, 12)] = at;
             }
           }

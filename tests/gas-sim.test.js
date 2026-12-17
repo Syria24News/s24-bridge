@@ -24,7 +24,9 @@ const FEEDS = {
   'https://b.com/feed': rss([['زلزال يضرب ريف اللاذقية بقوة 5 درجات', 'https://b.com/9', 'شعر سكان اللاذقية بزلزال'], ['=HYPERLINK("http://evil")', 'https://b.com/10', '=1+1']]),
 };
 const key = u => crypto.createHash('sha256').update(new URL(u).href).digest('hex').slice(0, 32);
-const r2 = {}; Object.entries(FEEDS).forEach(([u, x]) => r2[key(u)] = JSON.stringify({ u: new URL(u).href, f: u, ct: 'xml', at: now - 120e3, x }));
+const r2 = {};
+const HPAGE = `<html><body><article><h2><a href="/news/2026/12/17/77">انطلاق أعمال مؤتمر إعادة الإعمار في حلب اليوم</a></h2></article></body></html>`; Object.entries(FEEDS).forEach(([u, x]) => r2[key(u)] = JSON.stringify({ u: new URL(u).href, f: u, ct: 'xml', at: now - 120e3, x }));
+r2[key('https://h.com/')] = JSON.stringify({ u: 'https://h.com/', f: 'https://h.com/', ct: 'html', at: now - 60e3, x: HPAGE });
 let fetchCount = 0;
 const ctx = {
   console, Date, JSON, Math, String, Number, Object, Array, RegExp, Error, isNaN, parseInt, encodeURIComponent,
@@ -62,9 +64,10 @@ book.sheets['المصادر'].d[1][4] = 1; // أ أولوية 1
 // الجولة 1: الأولوية 1 فقط (SLOW_EVERY=3)
 ctx.runFetch({ triggerUid: 'T1' }); assert.strictEqual(fetchCount, 1);
 ctx.runFetch({ triggerUid: 'T1' }); assert.strictEqual(fetchCount, 2); // بلا جديد، لا قراءة جديدة للأخبار
-ctx.runFetch({ triggerUid: 'T1' }); assert.strictEqual(fetchCount, 5); // الجولة 3: الكل (3 خلاصات، html مستبعدة)
+ctx.runFetch({ triggerUid: 'T1' }); assert.strictEqual(fetchCount, 6); // الجولة 3: الكل (3 خلاصات + صفحة html)
 const arts = book.sheets['الأخبار'].d.slice(1);
-assert.strictEqual(arts.length, 4, 'أربعة أخبار حديثة');
+assert.strictEqual(arts.length, 5, 'أربعة أخبار حديثة + عنوان من صفحة HTML');
+assert(arts.some(a => String(a[5]).includes('https://h.com/news/2026/12/17/77')));
 const st = book.sheets['القصص'].d.slice(1);
 const quake = st.find(s => String(s[3]).includes('زلزال')); assert.strictEqual(quake[4], 2, 'مصدران في قصة الزلزال');
 assert(arts.every(a => String(a[4]).startsWith("'") && String(a[6]).length <= 301), 'نص خارجي يبدأ بـ \'');
@@ -78,13 +81,13 @@ assert(r.data[0].items.every(i => i.source && i.link.startsWith('https://')));
 assert.strictEqual(post({ token: T, fn: 'setStatus', args: { id: r.data[0].id, status: 'مقبول' } }).ok, true);
 assert.strictEqual(post({ token: T, fn: 'list', args: { status: 'مقبول' } }).data.length, 1);
 assert.strictEqual(post({ token: T, fn: 'setStatus', args: { id: 'bad', status: 'مقبول' } }).ok, false);
-const st1 = post({ token: T, fn: 'status' }).data; assert.strictEqual(st1.used, 5);
+const st1 = post({ token: T, fn: 'status' }).data; assert.strictEqual(st1.used, 6);
 
 // الاحتفاظ: خبر عمره 40 يوماً يفقد مقتطفه، و100 يوم يُحذف
 const A = book.sheets['الأخبار'].d; A[1][2] = new Date(now - 100 * 864e5); A[2][2] = new Date(now - 40 * 864e5);
 const S = book.sheets['القصص'].d; S[1][2] = new Date(now - 100 * 864e5);
 const nS = S.length; ctx.runRetentionNow();
-assert.strictEqual(A.length, 4); assert.strictEqual(A[1][6], ''); assert(A[2][6] !== '');
+assert.strictEqual(A.length, 5); assert.strictEqual(A[1][6], ''); assert(A[2][6] !== '');
 assert.strictEqual(S.length, nS - 1);
 
 // خلاصة ضخمة: 60 خبراً خلال 48 ساعة ← 25 فقط (الأحدث)، ولا تتسرب البقية في الجولات التالية

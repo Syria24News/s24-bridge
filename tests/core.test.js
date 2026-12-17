@@ -55,4 +55,20 @@ t('قراءة OPML بالمجلدات الفرعية', () => {
   const r = C.parseOpml(x);
   assert.deepStrictEqual(r.map(f => [f.name, f.folder, f.type]), [['أ & ب', 'سوريا / عاجل', 'rss'], ['ب', 'سوريا', 'html'], ['د', '', 'rss']]);
 });
+t('عناوين من صفحة HTML (مثل القارئ)', () => {
+  const html = `<html><body><nav><a href="/politics/2026/12/17/وزير-الخارجية-يزور-دمشق-اليوم">وزير الخارجية يزور دمشق اليوم في جولة إقليمية</a></nav>
+  <main><article><h2><a href="/news/2026/12/17/12345">انطلاق أعمال مؤتمر إعادة الإعمار في حلب بمشاركة واسعة</a></h2></article>
+  <div class="card"><a href="https://www.site.com/sport/9876"><h3>المنتخب السوري يفوز على نظيره الأردني في تصفيات كأس آسيا</h3></a></div>
+  <a href="/tag/syria">وسم سوريا وكل ما يتعلق بها من أخبار هنا</a>
+  <a href="https://other.com/news/1/2">خبر من موقع آخر لا يجب أن يظهر هنا أبداً</a>
+  <a href="/news/2026/12/17/12345">قصير</a>
+  <a href="javascript:void(0)">رابط جافاسكربت طويل بما يكفي ليتجاوز الحد</a>
+  <!-- <a href="/news/1/2">خبر داخل تعليق يجب تجاهله تماماً هنا</a> -->
+  <script>var x='<a href="/news/1/3">خبر داخل سكربت يجب تجاهله</a>';</script>
+  <a href="/news/2026/12/17/555"><img src="x.jpg" alt="صورة"> ارتفاع أسعار الخبز في دمشق للمرة الثانية هذا الشهر</a></main></body></html>`;
+  const r = C.scrapeLinks(html, 'https://www.site.com/');
+  assert.deepStrictEqual(r.map(x => x.link), ['https://www.site.com/news/2026/12/17/12345', 'https://www.site.com/sport/9876', 'https://www.site.com/news/2026/12/17/555']);
+  assert.strictEqual(r[0].title, 'انطلاق أعمال مؤتمر إعادة الإعمار في حلب بمشاركة واسعة');
+  assert.strictEqual(r[2].title, 'ارتفاع أسعار الخبز في دمشق للمرة الثانية هذا الشهر');
+});
 console.log(`\n${n} اختبارات نجحت`);
