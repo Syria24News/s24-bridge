@@ -41,6 +41,9 @@ function fetchRound_() {
   if (!due.length) return log_(run, [{ name: '—', status: tight ? 'الحصة اليومية للجسر منتهية' : 'لا مصادر مستحقة', n: 0, note: '' }]);
 
   var lastAtMap = JSON.parse(props.getProperty('LAST_AT') || '{}');
+  // علامة كل مصدر: وقت أحدث خبر أخذناه منه. ما هو أقدم منها بأكثر من ساعتين لا يدخل
+  // (حتى لا تتسرّب بقية أخبار خلاصة ضخمة جولةً بعد جولة).
+  var wmMap = JSON.parse(props.getProperty('FEED_WM') || '{}');
   // معرّفات الأخبار السابقة تُقرأ من الجدول فقط عند أول خلاصة تغيّرت (أغلب الجولات بلا جديد)
   var seenIds = null, loadSeen = function () {
     if (seenIds) return; seenIds = {};
@@ -69,16 +72,28 @@ function fetchRound_() {
             var f = parseFeed_(j.x); loadSeen();
             if (f.kind !== 'feed') st = 'ليست خلاصة RSS';
             else {
-              f.items.forEach(function (it) {
-                var t = it.time && it.time <= now + 36e5 ? it.time : now;
-                if (now - t > cfg.MAX_AGE_H * 36e5) return;
-                var id = sha_(it.link, 16); if (seenIds[id]) return; seenIds[id] = 1;
-                fresh.push({ id: id, time: t, seen: now, title: it.title, link: it.link, snippet: it.snippet, source: d.name, prio: d.prio }); n++;
-              });
+              // الأحدث أولاً، وحد أقصى لكل مصدر في الجولة: خلاصة ضخمة أو بلا تواريخ لا تُغرق الجسر
+              var undated = 0, skipped = 0, k12 = d.key.slice(0, 12), wm = wmMap[k12] || 0, top = wm;
+              f.items.map(function (it, k) { return { it: it, k: k }; })
+                .sort(function (a, b) { return (b.it.time || 0) - (a.it.time || 0) || a.k - b.k; })
+                .forEach(function (x) {
+                  var it = x.it; if (!it.time) undated++;
+                  var t = it.time && it.time <= now + 36e5 ? it.time : now;
+                  if (now - t > cfg.MAX_AGE_H * 36e5) return;
+                  if (it.time && wm && it.time < wm - 2 * 36e5) return;
+                  var id = sha_(it.link, 16); if (seenIds[id]) return;
+                  if (n >= cfg.PER_FEED_MAX) { skipped++; return; }
+                  seenIds[id] = 1;
+                  fresh.push({ id: id, time: t, seen: now, title: it.title, link: it.link, snippet: it.snippet, source: d.name, prio: d.prio }); n++;
+                  if (it.time && it.time > top) top = it.time;
+                });
+              if (top > wm) wmMap[k12] = Math.min(top, now);
+              if (skipped) note = 'أُخذ ' + n + ' وتُرك ' + skipped + ' (الحد ' + cfg.PER_FEED_MAX + ' في الجولة)';
+              if (undated) note = (note ? note + ' · ' : '') + undated + ' خبر بلا تاريخ في الخلاصة';
               st = 'تم'; lastAtMap[d.key.slice(0, 12)] = at;
             }
           }
-          if (age > 60) note = 'النسخة عمرها ' + age + ' دقيقة';
+          if (age > 60) note = (note ? note + ' · ' : '') + 'النسخة عمرها ' + age + ' دقيقة';
         }
       }
       srcUpd[d.i] = [age === '' ? '' : age + ' د', new Date(now), st, n];
@@ -87,6 +102,7 @@ function fetchRound_() {
   }
   props.setProperty(dayKey, String(used));
   props.setProperty('LAST_AT', JSON.stringify(lastAtMap));
+  props.setProperty('FEED_WM', JSON.stringify(wmMap));
 
   // تحديث أعمدة الحالة فقط في ورقة المصادر (بقية الأعمدة يحررها المستخدم)
   // كتابة واحدة لكل الأعمدة الأربعة بدل كتابة لكل مصدر (أسرع بكثير)

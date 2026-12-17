@@ -87,6 +87,20 @@ const nS = S.length; ctx.runRetentionNow();
 assert.strictEqual(A.length, 4); assert.strictEqual(A[1][6], ''); assert(A[2][6] !== '');
 assert.strictEqual(S.length, nS - 1);
 
+// خلاصة ضخمة: 60 خبراً خلال 48 ساعة ← 25 فقط (الأحدث)، ولا تتسرب البقية في الجولات التالية
+const big = n => `<rss><channel><title>MailchimpTemplate</title>${Array.from({ length: n }, (_, i) => `<item><title>خبر رقم ${i} عن موضوع مختلف ${'abcdefghij'[i % 10]}${i}</title><link>https://big.com/${i}</link><pubDate>${new Date(now - i * 40 * 60e3).toUTCString()}</pubDate></item>`).join('')}</channel></rss>`;
+const bigU = 'https://big.com/feed'; r2[key(bigU)] = JSON.stringify({ u: bigU, f: bigU, ct: 'xml', at: now - 1, x: big(60) });
+post({ token: T, fn: 'importOpml', args: { text: `<opml><body><outline type="rss" title="ب" xmlUrl="${bigU}"/></body></opml>` } });
+const SR = book.sheets['المصادر'].d; SR[SR.length - 1][4] = 1;
+const before = book.sheets['الأخبار'].d.length;
+ctx.runFetch({ triggerUid: 'T1' });
+const got = book.sheets['الأخبار'].d.slice(before).map(a => String(a[5]));
+assert.strictEqual(got.length, 25, 'الحد 25'); assert(got.includes("'https://big.com/0") || got.includes('https://big.com/0'));
+r2[key(bigU)] = JSON.stringify({ u: bigU, f: bigU, ct: 'xml', at: now - 0.5, x: big(60) });
+const b2 = book.sheets['الأخبار'].d.length; ctx.runFetch({ triggerUid: 'T1' });
+assert.strictEqual(book.sheets['الأخبار'].d.length, b2, 'لا تسرّب للأخبار القديمة');
+assert(book.sheets['سجل الجلب'].d.some(x => /وتُرك 3[0-9]/.test(String(x[5]))), 'ملاحظة الحد في السجل');
+
 // قفل بعد محاولات خاطئة
 for (let i = 0; i < 20; i++) post({ token: 'bad' }); assert.match(post({ token: T, fn: 'status' }).error, /محاولات/);
 console.log('✓ محاكاة Apps Script: التهيئة والحراس والقراءة والتجميع والمراجعة والاحتفاظ');
