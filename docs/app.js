@@ -3,8 +3,12 @@
 (function () {
   'use strict';
   var $ = function (s) { return document.querySelector(s); };
-  var api = (window.BRIDGE_API || localStorage.getItem('bridge_api') || '').trim();
-  var token = sessionStorage.getItem('bridge_token') || '';
+  // رابط الخادم ثابت في config.js (ليس سراً). الرمز: في التبويب فقط، أو في هذا المتصفح إن اختار «تذكّرني».
+  // تنبيه: كل صفحات syria24news.github.io (لوحة 24، s24news-assets…) تشترك في localStorage نفسه.
+  var KEY = 's24bridge_token_v1';
+  var api = String(window.BRIDGE_API || '').trim();
+  var token = sessionStorage.getItem(KEY) || localStorage.getItem(KEY) || '';
+  try { localStorage.removeItem('bridge_api'); sessionStorage.removeItem('bridge_token'); } catch (x) { } // مفاتيح الإصدار الأول
   var state = { status: 'جديد', hours: 48, data: [] };
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -16,23 +20,27 @@
     return fetch(api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: token, fn: fn, args: args || {} }), redirect: 'follow', credentials: 'omit' })
       .then(function (r) { return r.json(); })
       .then(function (j) {
-        if (!j.ok) { if (/رمز|محاولات/.test(j.error || '')) logout(j.error); throw new Error(j.error || 'خطأ'); }
+        if (!j.ok) { if (/رمز الدخول/.test(j.error || '')) logout(j.error); throw new Error(j.error || 'خطأ'); }
         return j.data;
       });
   }
 
   function showLogin(msg) {
     $('#app').hidden = true; $('#login').hidden = false;
-    $('#api').value = api; $('#login-err').textContent = msg || '';
+    $('#login-err').textContent = api ? (msg || '') : 'رابط خادم الجسر غير مضبوط في config.js';
   }
-  function logout(msg) { token = ''; sessionStorage.removeItem('bridge_token'); showLogin(msg); }
+  // الخروج أو رفض الخادم للرمز: يُمسح من التبويب ومن المتصفح
+  function logout(msg) { token = ''; sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); showLogin(msg); }
 
   function enter() {
-    var a = $('#api').value.trim(), t = $('#token').value.trim();
-    if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(a)) { $('#login-err').textContent = 'الرابط يجب أن يكون رابط ‎/exec من script.google.com'; return; }
-    api = a; token = t; localStorage.setItem('bridge_api', a);
+    var t = $('#token').value.trim(), keep = $('#remember').checked;
+    if (!api) return showLogin('');
+    if (!t) { $('#login-err').textContent = 'الصق رمز الدخول'; return; }
+    token = t;
     call('status').then(function (s) {
-      sessionStorage.setItem('bridge_token', t); $('#token').value = '';
+      sessionStorage.setItem(KEY, t);
+      if (keep) localStorage.setItem(KEY, t); else localStorage.removeItem(KEY);
+      $('#token').value = '';
       $('#login').hidden = true; $('#app').hidden = false; health(s); load();
     }).catch(function (e) { $('#login-err').textContent = e.message; });
   }
