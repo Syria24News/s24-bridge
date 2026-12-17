@@ -1,0 +1,6 @@
+{
+  "name": "s24-bridge",
+  "private": true,
+  "description": "الجسر: من قارئ S24NReader إلى قائمة مرشحين للمراجعة قبل النشر على سيريا 24",
+  "scripts": { "test": "node tests/core.test.js && node tests/gas-sim.test.js" }
+}
