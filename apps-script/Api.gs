@@ -58,7 +58,7 @@ function apiStatus_() {
   var used = Number(props.getProperty('BUDGET_' + Utilities.formatDate(new Date(), 'Asia/Damascus', 'yyyyMMdd')) || 0);
   var src = sheet_('sources'), n = src.getLastRow() - 1, health = {};
   if (n > 0) src.getRange(2, 1, n, HEAD.sources.length).getValues().forEach(function (r) {
-    var k = r[S_.active] !== 'نعم' ? 'موقوف' : r[S_.type] !== 'rss' ? 'غير مدعوم' : (r[S_.status] || 'لم يُقرأ بعد');
+    var k = r[S_.active] !== 'نعم' ? 'موقوف' : (r[S_.status] || 'لم يُقرأ بعد');
     health[k] = (health[k] || 0) + 1;
   });
   var lg = tail_(sheet_('log'), 1, 1).rows;
@@ -113,7 +113,7 @@ function apiImportOpml_(a) {
     var add = [];
     feeds.forEach(function (f) {
       var key = feedKey_(f.url); if (have[key]) return; have[key] = 1;
-      add.push([key, txt_(f.name), txt_(f.url), txt_(f.folder), 2, f.type === 'rss' ? 'نعم' : 'لا', f.type, '', '', f.type === 'rss' ? '' : 'صفحة HTML: غير مدعومة في المرحلة الأولى', '']);
+      add.push([key, txt_(f.name), txt_(f.url), txt_(f.folder), 2, 'نعم', f.type, '', '', '', '']);
     });
     if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, HEAD.sources.length).setValues(add);
     return { found: feeds.length, added: add.length, existing: feeds.length - add.length };

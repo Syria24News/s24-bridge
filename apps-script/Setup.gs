@@ -57,3 +57,16 @@ function stopBridge() {
   ownerOnly_();
   ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
 }
+
+/** مرة واحدة بعد دعم مصادر HTML: يفعّل مصادر HTML التي أوقفها الاستيراد لأنها لم تكن مدعومة. لا يلمس مصدراً أوقفته أنت. */
+function enableHtmlSources() {
+  ownerOnly_();
+  var sh = sheet_('sources'), n = sh.getLastRow() - 1; if (n < 1) return;
+  var v = sh.getRange(2, 1, n, HEAD.sources.length).getValues(), c = 0;
+  v.forEach(function (r, i) {
+    if (r[S_.type] === 'html' && r[S_.active] === 'لا' && /غير مدعومة/.test(r[S_.status])) {
+      sh.getRange(i + 2, S_.active + 1).setValue('نعم'); sh.getRange(i + 2, S_.status + 1).setValue(''); c++;
+    }
+  });
+  Logger.log('فُعّل ' + c + ' مصدر HTML');
+}
