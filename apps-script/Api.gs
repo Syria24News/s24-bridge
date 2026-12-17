@@ -7,7 +7,11 @@
 
 var API_FNS = { status: apiStatus_, list: apiList_, setStatus: apiSetStatus_, importOpml: apiImportOpml_ };
 
-function doGet() { return out_({ ok: true, name: 'S24 Bridge' }); } // لا بيانات بلا رمز
+// لا بيانات بلا رمز. المفتوح فقط ?action=usage: أعداد الاستهلاك لمركز الحصص في اللوحة (بلا أخبار ولا مصادر).
+function doGet(e) {
+  if (e && e.parameter && e.parameter.action === 'usage') return out_(s24uSnapshot_());
+  return out_({ ok: true, name: 'S24 Bridge' });
+}
 
 function doPost(e) {
   var req = {};
@@ -58,7 +62,9 @@ function apiStatus_() {
     health[k] = (health[k] || 0) + 1;
   });
   var lg = tail_(sheet_('log'), 1, 1).rows;
-  return { budget: cfg.DAILY_FETCH_BUDGET, used: used, sources: Math.max(0, n), health: health, lastRun: lg.length ? ms_(lg[0][0]) : 0 };
+  var u = s24uSnapshot_().last24;
+  return { budget: cfg.DAILY_FETCH_BUDGET, used: used, sources: Math.max(0, n), health: health, lastRun: lg.length ? ms_(lg[0][0]) : 0,
+    last24: { fetches: u.f, minutes: Math.round(u.ms / 6000) / 10, runs: u.r } };
 }
 
 /** القصص مرتبة بالترتيب، ومع كل قصة أخبارها جنباً إلى جنب (كل خبر بمصدره ووقته ورابطه الأصلي). */

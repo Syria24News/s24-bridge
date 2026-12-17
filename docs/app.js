@@ -47,6 +47,7 @@
 
   function health(s) {
     var parts = ['الطلبات اليوم: ' + s.used + ' من ' + s.budget, 'المصادر: ' + s.sources, 'آخر جولة: ' + when(s.lastRun)];
+    if (s.last24) parts.push('آخر 24 ساعة: ' + s.last24.fetches + ' جلب من 20,000 · ' + s.last24.minutes + ' دقيقة مشغّلات من 90 (' + s.last24.runs + ' تشغيل)');
     Object.keys(s.health || {}).forEach(function (k) { parts.push(k + ': ' + s.health[k]); });
     $('#health').textContent = parts.join(' · ');
   }
