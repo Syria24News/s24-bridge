@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<title>الجسر — مرشحو النشر</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="128x128" href="favicon-128.png">
+<link rel="apple-touch-icon" href="favicon-128.png">
+<link rel="stylesheet" href="style.css">
+<script src="config.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header>
+<h1>الجسر</h1>
+<span class="sub">من قارئ S24NReader إلى مراجعتك، ثم تنشر أنت على سيريا 24</span>
+<span id="health" class="health"></span>
+<button id="helpBtn" class="btn icon" type="button" title="طريقة العمل" aria-label="طريقة العمل"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
+</header>
+<dialog id="helpDlg" class="hdlg" aria-labelledby="helpTitle">
+<div class="hh"><b id="helpTitle">طريقة العمل في الجسر</b><button id="helpClose" class="btn sm" type="button">إغلاق</button></div>
+<div class="hb">
+<h3>ما هو الجسر؟</h3>
+<p>أداة صغيرة تقرأ أخبار قارئ S24NReader، وتجمع الأخبار المتشابهة من مصادر مختلفة في «قصة» واحدة، وترتّب القصص حسب أهميتها. ثم تعرضها عليك لتختار ما يستحق النشر.</p>
+<ul>
+<li>يقرأ النسخ التي جلبها القارئ أصلاً، فلا يزيد الضغط على القارئ ولا يغيّر فيه شيئاً.</li>
+<li>يحفظ لكل خبر العنوان والرابط واسم المصدر ومقتطفاً قصيراً فقط، في جدول Google خاص بالجسر.</li>
+<li>القصة التي تنقلها مصادر أكثر تظهر أعلى. ويهبط ترتيبها كلما مرّ عليها الوقت.</li>
+<li>إن اختلفت الروايات عن الحدث نفسه تظهر جنباً إلى جنب، كل منها بمصدرها ووقتها. الجسر لا يختار رواية منها.</li>
+<li>يمسح المقتطفات بعد 30 يوماً، ويحذف القصص بعد 90 يوماً.</li>
+</ul>
+<h3>ماذا يحدث في الموقع عند النشر؟</h3>
+<p><b>لا شيء يحدث في سيريا 24 من الجسر.</b> الجسر لا ينشر ولا يرسل أي خبر إلى أي مكان.</p>
+<ul>
+<li><b>قبول:</b> يضع على القصة علامة «مقبول» في جدول الجسر فقط. لا تُرسل أخبارها إلى الموقع ولا إلى القارئ ولا إلى أي شخص.</li>
+<li><b>رفض:</b> يضع علامة «مرفوض» ولا يحذف شيئاً. تستطيع إرجاع القصة إلى «جديد» في أي وقت.</li>
+<li><b>النشر:</b> تقوم به أنت بيدك في سيريا 24 بالطريقة المعتادة. الجسر لا يعرف بعدها هل نشرت القصة أم لا.</li>
+</ul>
+<h3>الخطوات بالترتيب</h3>
+<ol>
+<li><b>الدخول:</b> الصق رمز الدخول. تراه بتشغيل <code>showToken</code> في محرر Apps Script ثم فتح سجل التنفيذ. رابط الخادم مكتوب في الصفحة، فلا تحتاج إلى إدخاله.</li>
+<li>بلا «تذكّرني على هذا الجهاز» يبقى الدخول لهذا التبويب فقط. معها يبقى الرمز في هذا المتصفح حتى تضغط «خروج».</li>
+<li>في تبويب «جديد» اختر المدة (آخر 6 ساعات، أو 24، أو 48، أو أسبوع).</li>
+<li>اقرأ كل قصة: أخبارها مصفوفة جنباً إلى جنب. افتح الروابط الأصلية لتتأكد من الخبر.</li>
+<li>اضغط «قبول» أو «رفض». تختفي القصة من القائمة الحالية وتنتقل إلى تبويبها.</li>
+<li>في تبويب «مقبول» اضغط «نسخ قائمة المقبول». ينسخ العناوين والمصادر والروابط لتنشر منها في سيريا 24.</li>
+<li>حين تتغير مصادر القارئ، صدّر ملف OPML من القارئ وارفعه في قسم «المصادر» أسفل الصفحة. تُضاف المصادر الجديدة فقط.</li>
+</ol>
+<h3>من يستطيع ماذا؟</h3>
+<ul>
+<li><b>من يملك رمز الدخول:</b> يرى القصص، ويقبل ويرفض، ويضيف مصادر من ملف OPML. لا تعطِ الرمز لأحد لا تريده أن يفعل ذلك.</li>
+<li><b>صاحب حساب Google الذي فيه الجدول:</b> هو وحده يشغّل <code>setup</code> و<code>showToken</code> و<code>rotateToken</code> و<code>stopBridge</code>. ويغيّر من ورقة «المصادر» أولوية كل مصدر (1 لسوريا والعاجل، 2 للباقي) ويفعّله أو يوقفه. ويغيّر من ورقة «الإعدادات» عدد مرات القراءة والحصة اليومية.</li>
+<li><b>لا أحد</b> يستطيع من الجسر أن ينشر في سيريا 24 أو يغيّر القارئ.</li>
+<li>إن ظننت أن الرمز وصل إلى شخص آخر، شغّل <code>rotateToken</code>. يتوقف الرمز القديم فوراً على كل الأجهزة.</li>
+<li>الرمز المحفوظ بـ «تذكّرني» تستطيع قراءته أي صفحة أخرى على syria24news.github.io، مثل لوحة 24 وأدوات s24news-assets. لذلك أبقِ صلاحية الكتابة في مستودعات المنظمة لأقل عدد من الناس.</li>
+</ul>
+<h3>الأخطاء الشائعة</h3>
+<ul>
+<li><b>«رمز الدخول غير صحيح»:</b> انسخ الرمز كاملاً من جديد بتشغيل <code>showToken</code>. وإذا شغّلت <code>rotateToken</code> فالرمز القديم لم يعد يعمل.</li>
+<li><b>«محاولات كثيرة خاطئة»:</b> انتظر 10 دقائق ثم حاول مرة أخرى بالرمز الصحيح.</li>
+<li><b>«رابط خادم الجسر غير مضبوط»:</b> رابط Web app (من Deploy ← Manage deployments) يُكتب مرة واحدة في الملف <code>docs/config.js</code> في المستودع. يبقى الرابط نفسه ما دمت تنشر بـ «New version» من Manage deployments، ولا يتغير إلا إذا أنشأت نشراً جديداً من New deployment.</li>
+<li><b>طلبت الصفحة الرمز من جديد:</b> طبيعي إن لم تفعّل «تذكّرني على هذا الجهاز». وإن كانت مفعّلة، فالخادم رفض الرمز المحفوظ (مثلاً بعد <code>rotateToken</code>)، فمسحته الصفحة. أدخل الرمز الجديد.</li>
+<li><b>لا قصص جديدة:</b> انظر في رأس الصفحة إلى «آخر جولة». إن كانت قديمة فالمشغّل متوقف، فشغّل <code>installTriggers</code>. وتأكد أن المصادر مفعّلة في ورقة «المصادر».</li>
+<li><b>مصدر حالته «ليست في نسخ القارئ»:</b> لم يفتح أحد هذا المصدر في القارئ منذ 3 أيام، فلم يحفظ القارئ نسخة منه. افتحه في القارئ مرة وسيعود.</li>
+<li><b>مصادر صفحات HTML (بلا RSS):</b> يقرأ الجسر الصفحة التي حفظها القارئ، ويستخرج عناوينها بطريقة القارئ نفسها. هذه الأخبار بلا مقتطف وبلا وقت نشر، فوقتها هو وقت رصدها.</li>
+<li><b>«لم يُعثر على عناوين في الصفحة»:</b> تغيّر شكل صفحة الموقع. افتح المصدر في القارئ، فإن ظهرت له عناوين هناك ولم تظهر في الجسر فأخبرني.</li>
+<li><b>«أُخذ 25 وتُرك…» في سجل الجلب:</b> المصدر أعطى أخباراً جديدة كثيرة دفعة واحدة، فأخذ الجسر أحدثها فقط. تغيّر الحد من <code>PER_FEED_MAX</code> في ورقة «الإعدادات».</li>
+<li><b>اسم مصدر غريب (مثل MailchimpTemplate):</b> الاسم يأتي من ملف OPML كما هو في القارئ. صحّحه في العمود B من ورقة «المصادر»، فتأخذ الأخبار الجديدة الاسم الصحيح.</li>
+<li><b>«الحصة اليومية للجسر منتهية»:</b> الجسر يقرأ مصادر الأولوية 1 وحدها حتى منتصف الليل. يمكنك رفع الحد من ورقة «الإعدادات».</li>
+<li><b>غيّرت الكود ولم يتغير شيء:</b> بعد كل تعديل في المحرر انشر نسخة جديدة: Deploy ← Manage deployments ← تعديل ← New version. الرابط يبقى كما هو.</li>
+</ul>
+</div>
+<div class="hf">آخر تحديث لهذا الدليل: 17 ديسمبر 2026 (تذكّرني)</div>
+</dialog>
+<section id="login" class="box" hidden>
+<h2>الدخول</h2>
+<p>الصق رمز الدخول (تراه في محرر Apps Script بتشغيل <code>showToken</code>).</p>
+<label>رمز الدخول<input id="token" type="password" autocomplete="off"></label>
+<label class="chk"><input id="remember" type="checkbox"> تذكّرني على هذا الجهاز</label>
+<p class="note">بلا هذه العلامة يُنسى الرمز عند إغلاق التبويب. معها يبقى محفوظاً في هذا المتصفح حتى تضغط «خروج». لا تفعّلها على جهاز يستعمله غيرك.</p>
+<button id="enter" class="btn primary">دخول</button>
+<p id="login-err" class="err"></p>
+</section>
+<main id="app" hidden>
+<nav class="tabs">
+<button data-status="جديد" class="on">جديد</button>
+<button data-status="مقبول">مقبول</button>
+<button data-status="مرفوض">مرفوض</button>
+<select id="hours" aria-label="المدة">
+<option value="6">آخر 6 ساعات</option>
+<option value="24">آخر 24 ساعة</option>
+<option value="48" selected>آخر 48 ساعة</option>
+<option value="168">آخر أسبوع</option>
+</select>
+<button id="reload" class="btn">تحديث</button>
+<button id="copy" class="btn" hidden>نسخ قائمة المقبول</button>
+<button id="logout" class="btn ghost">خروج</button>
+</nav>
+<p class="note">كل خبر يظهر بمصدره ورابطه الأصلي. الروايات المختلفة للحدث نفسه تظهر جنباً إلى جنب، والجسر لا يختار واحدة منها.</p>
+<div id="list"></div>
+<details class="box">
+<summary>المصادر</summary>
+<p>صدّر مصادرك من القارئ (الإعدادات ← تصدير OPML ← متوافق مع القارئات الأخرى)، ثم اختر الملف هنا. تُضاف المصادر الجديدة فقط بأولوية 2، وتغيّر الأولوية والتفعيل من ورقة «المصادر» في جدول الجسر.</p>
+<input id="opml" type="file" accept=".opml,.xml,text/xml">
+<p id="opml-msg"></p>
+</details>
+</main>
+</body>
+</html>
